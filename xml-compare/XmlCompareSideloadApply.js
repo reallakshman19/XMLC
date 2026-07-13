@@ -216,22 +216,11 @@ function buildReport(index, counts, diagnostics, coordinateResult, schema) {
   });
 }
 
-export function applyXmlCompareSideloadWithIndex(xmlText, index, schema) {
-  const coordinateResult = solveFromSideloadIndex(xmlText, index);
-  const diagnostics = [...index.diagnostics];
-  if (coordinateResult) {
-    diagnostics.push(...coordinateResult.diagnostics.map(normalizeSideloadDiagnostic));
-  }
-  const consumed = new Set();
-  const counts = { lineIdsApplied: 0, nodeNamesApplied: 0, tagsApplied: 0, coordinatesApplied: 0 };
+function applyElementTags(output, index, coordinateResult, diagnostics, consumed, counts) {
   let elementIndex = 0;
-  let output = String(xmlText ?? '');
-  output = output.replace(/<PIPINGELEMENT\b[^>]*>/gi, (openTag) => {
-    const result = applyElementSideload(
-      openTag,
-      index,
-      coordinateResult?.elementCoordinates?.[elementIndex++],
-    );
+  return output.replace(/<PIPINGELEMENT\b[^>]*>/gi, (openTag) => {
+    const coordinate = coordinateResult?.elementCoordinates?.[elementIndex++];
+    const result = applyElementSideload(openTag, index, coordinate);
     result.consumed.forEach((rowId) => consumed.add(rowId));
     diagnostics.push(...result.diagnostics);
     counts.lineIdsApplied += result.lineApplied;
@@ -239,13 +228,41 @@ export function applyXmlCompareSideloadWithIndex(xmlText, index, schema) {
     counts.coordinatesApplied += result.coordinatesApplied;
     return result.openTag;
   });
-  output = output.replace(/<RESTRAINT\b[^>]*>/gi, (openTag) => {
+}
+
+function applyRestraintTags(output, index, diagnostics, consumed, counts) {
+  return output.replace(/<RESTRAINT\b[^>]*>/gi, (openTag) => {
     const result = applyRestraintSideload(openTag, index);
     result.consumed.forEach((rowId) => consumed.add(rowId));
     diagnostics.push(...result.diagnostics);
     counts.tagsApplied += result.tagsApplied;
     return result.openTag;
   });
+}
+
+function initialApplyDiagnostics(index, coordinateResult) {
+  const records = [...index.diagnostics];
+  if (coordinateResult) {
+    records.push(...coordinateResult.diagnostics.map(normalizeSideloadDiagnostic));
+  }
+  return records;
+}
+
+export function applyXmlCompareSideloadWithIndex(xmlText, index, schema) {
+  const coordinateResult = solveFromSideloadIndex(xmlText, index);
+  const diagnostics = initialApplyDiagnostics(index, coordinateResult);
+  const consumed = new Set();
+  const counts = {
+    lineIdsApplied: 0, nodeNamesApplied: 0,
+    tagsApplied: 0, coordinatesApplied: 0,
+  };
+  const elementsApplied = applyElementTags(
+    String(xmlText ?? ''), index, coordinateResult,
+    diagnostics, consumed, counts,
+  );
+  const output = applyRestraintTags(
+    elementsApplied, index, diagnostics, consumed, counts,
+  );
   diagnostics.push(...unmatchedDiagnostics(index, consumed));
   return Object.freeze({
     schema,
