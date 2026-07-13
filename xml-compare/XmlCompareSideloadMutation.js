@@ -31,46 +31,37 @@ function mutationCode(action) {
   return 'SIDELOAD_ATTRIBUTE_UNCHANGED';
 }
 
-export function mutateXmlAttribute(openTag, name, value, metadata = {}) {
-  const nextValue = clean(value);
-  if (!nextValue) {
-    return Object.freeze({
-      openTag,
-      applied: false,
-      diagnostic: createSideloadDiagnostic({
-        severity: 'WARNING',
-        code: 'SIDELOAD_FIELD_EMPTY',
-        message: `${name} was not written because the source value is empty.`,
-        stage: 'xml-mutation',
-        sourceField: metadata.sourceField,
-        outputField: name,
-        sourceRow: metadata.sourceRow,
-        element: metadata.element,
-        action: 'skipped',
-        context: metadata.context,
-      }),
-    });
-  }
-  const previousValue = attrValue(openTag, name);
-  const action = previousValue ? (previousValue === nextValue ? 'unchanged' : 'replaced') : 'added';
-  const nextTag = action === 'unchanged' ? openTag : writeAttribute(openTag, name, nextValue);
+function skippedMutation(openTag, name, metadata) {
   return Object.freeze({
-    openTag: nextTag,
-    applied: true,
-    action,
+    openTag,
+    applied: false,
     diagnostic: createSideloadDiagnostic({
-      severity: 'INFO',
-      code: mutationCode(action),
-      message: `${name} ${action} by sideload enrichment.`,
-      stage: 'xml-mutation',
-      sourceField: metadata.sourceField,
-      outputField: name,
-      sourceRow: metadata.sourceRow,
-      element: metadata.element,
-      action,
-      context: { previousValue, nextValue, ...(metadata.context || {}) },
+      severity: 'WARNING', code: 'SIDELOAD_FIELD_EMPTY',
+      message: `${name} was not written because the source value is empty.`,
+      stage: 'xml-mutation', sourceField: metadata.sourceField,
+      outputField: name, sourceRow: metadata.sourceRow,
+      element: metadata.element, action: 'skipped', context: metadata.context,
     }),
   });
+}
+
+export function mutateXmlAttribute(openTag, name, value, metadata = {}) {
+  const nextValue = clean(value);
+  if (!nextValue) return skippedMutation(openTag, name, metadata);
+  const previousValue = attrValue(openTag, name);
+  const action = previousValue
+    ? (previousValue === nextValue ? 'unchanged' : 'replaced')
+    : 'added';
+  const nextTag = action === 'unchanged' ? openTag : writeAttribute(openTag, name, nextValue);
+  const diagnostic = createSideloadDiagnostic({
+    severity: 'INFO', code: mutationCode(action),
+    message: `${name} ${action} by sideload enrichment.`,
+    stage: 'xml-mutation', sourceField: metadata.sourceField,
+    outputField: name, sourceRow: metadata.sourceRow,
+    element: metadata.element, action,
+    context: { previousValue, nextValue, ...(metadata.context || {}) },
+  });
+  return Object.freeze({ openTag: nextTag, applied: true, action, diagnostic });
 }
 
 export function applyGlobalCoordinateAttributes(openTag, coordinate, metadata = {}) {
