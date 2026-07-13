@@ -5,6 +5,7 @@ import {
   serializeXmlCompareSideloadDiagnostics,
 } from '../xml-compare/XmlCompareSideloadDiagnostics.js';
 import { renderXmlCompareSideloadPopupHtml } from '../xml-compare/XmlCompareSideloadPopup.js';
+import { renderLinewiseWorkflowPopupHtml } from '../xml-compare/XmlCompareLinewiseWorkflowView.js';
 import { _test as sideloadTest, RESTRAINT_COLUMNS } from '../tabs/inputxml-workspace/inputxml-workspace-sideload.js';
 import { rowsToTabText, projectRows } from '../tabs/inputxml-workspace/inputxml-workspace-table.js';
 
@@ -91,5 +92,16 @@ const popupHtml = renderXmlCompareSideloadPopupHtml({
 assert.ok(popupHtml.includes('xml-compare-sideload-diagnostics'), 'popup renders a dedicated diagnostics panel.');
 assert.ok(popupHtml.includes('xml_compare_sideload_diagnostics.json'), 'popup exposes the diagnostics artifact name.');
 assert.ok(popupHtml.includes('SIDELOAD_DUPLICATE_KEY'), 'popup exposes structured diagnostic codes.');
+
+const linewiseHtml = renderLinewiseWorkflowPopupHtml({
+  open: true,
+  tab: 'sideload',
+  fileName: 'diagnostic.xml',
+  text: diagnosticXml,
+  lastSideloadReport: diagnosticResult.report,
+  sideload: {},
+});
+assert.ok(linewiseHtml.includes('xml-compare-sideload-diagnostics'), 'line-wise UI renders sideload diagnostics.');
+assert.ok(linewiseHtml.includes('xml_compare_sideload_diagnostics.json'), 'line-wise UI exposes the diagnostics artifact.');
 
 console.log('ACCDB sideload adapter checks passed.');
