@@ -217,40 +217,50 @@ function originMap(coordinates = []) {
   ]));
 }
 
-export function buildXmlCompareSideloadIndex(input = {}) {
+function parseIndexInput(input) {
   const tables = normalizeSideloadTables(input);
-  const lineIdRows = parseLineIdRows(tables.lineIdText);
-  const nodeNameRows = parseNodeNameRows(tables.nodeNameText);
-  const tagRows = parseRestraintTagRows(tables.restraintTagText);
   const coordinateTable = parseCoordinateSideloadTable(tables.coordinateText);
-  const diagnostics = [
-    ...coordinateDiagnosticRecords(
-      coordinateTable,
-      tables.coordinateSource,
-      tables.coordinateText,
-    ),
-    ...coordinateSourceRows(coordinateTable.coordinates),
-  ];
-  const tags = buildTagCandidates(tagRows, diagnostics);
-  const nodeTags = buildUniqueNodeTags(tags.byNode, diagnostics);
   return Object.freeze({
-    schema: XML_COMPARE_SIDELOAD_INDEX_SCHEMA,
-    lineIdRows,
-    nodeNameRows,
-    tagRows,
-    lineIds: buildLineIdIndex(lineIdRows, diagnostics),
-    nodeNames: buildNodeNameIndex(nodeNameRows, diagnostics),
+    tables,
+    coordinateTable,
+    lineIdRows: parseLineIdRows(tables.lineIdText),
+    nodeNameRows: parseNodeNameRows(tables.nodeNameText),
+    tagRows: parseRestraintTagRows(tables.restraintTagText),
+  });
+}
+
+function initialDiagnostics(parsed) {
+  return [
+    ...coordinateDiagnosticRecords(
+      parsed.coordinateTable,
+      parsed.tables.coordinateSource,
+      parsed.tables.coordinateText,
+    ),
+    ...coordinateSourceRows(parsed.coordinateTable.coordinates),
+  ];
+}
+
+export function buildXmlCompareSideloadIndex(input = {}) {
+  const parsed = parseIndexInput(input);
+  const diagnostics = initialDiagnostics(parsed);
+  const tags = buildTagCandidates(parsed.tagRows, diagnostics);
+  const nodeTags = buildUniqueNodeTags(tags.byNode, diagnostics);
+  return Object.freeze({ schema: XML_COMPARE_SIDELOAD_INDEX_SCHEMA,
+    lineIdRows: parsed.lineIdRows,
+    nodeNameRows: parsed.nodeNameRows,
+    tagRows: parsed.tagRows,
+    lineIds: buildLineIdIndex(parsed.lineIdRows, diagnostics),
+    nodeNames: buildNodeNameIndex(parsed.nodeNameRows, diagnostics),
     tagExact: tags.exact,
     tagNodeType: tags.nodeType,
     tagNode: nodeTags.unique,
     ambiguousTagNodes: nodeTags.ambiguous,
-    nodeCoordinates: originMap(coordinateTable.coordinates),
+    nodeCoordinates: originMap(parsed.coordinateTable.coordinates),
     diagnostics: Object.freeze(diagnostics),
-    stats: Object.freeze({
-      lineIdRows: lineIdRows.length,
-      nodeNameRows: nodeNameRows.length,
-      tagRows: tagRows.length,
-      coordinateRows: coordinateTable.coordinates.length,
+    stats: Object.freeze({ lineIdRows: parsed.lineIdRows.length,
+      nodeNameRows: parsed.nodeNameRows.length,
+      tagRows: parsed.tagRows.length,
+      coordinateRows: parsed.coordinateTable.coordinates.length,
     }),
   });
 }
@@ -266,5 +276,7 @@ export const _test = Object.freeze({
   buildTagCandidates,
   buildUniqueNodeTags,
   coordinateDiagnosticRecords,
+  parseIndexInput,
+  initialDiagnostics,
   originMap,
 });
