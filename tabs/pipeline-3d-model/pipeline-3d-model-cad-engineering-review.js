@@ -174,6 +174,10 @@ export function drawPipelineCadEngineeringAxes(graph, graphName) {
   graph.canvas.dataset.p3dCadYAxisLabel = yLabel;
   graph.canvas.dataset.p3dCadXTickCount = String(xTicks.length);
   graph.canvas.dataset.p3dCadYTickCount = String(yTicks.length);
+  const aria = String(graph.canvas.getAttribute('aria-label') || '').trim();
+  if (!aria.includes(`X axis: ${xLabel}`)) {
+    graph.canvas.setAttribute('aria-label', `${aria}. X axis: ${xLabel}. Y axis: ${yLabel}.`);
+  }
   return true;
 }
 
