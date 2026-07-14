@@ -6,6 +6,12 @@ import {
   projectPipelineCadZToElevation,
 } from './pipeline-3d-model-cad-preview-mode-state.js';
 
+function optionalNumber(value) {
+  if (value == null || String(value).trim() === '') return null;
+  const number = Number(value);
+  return Number.isFinite(number) ? number : null;
+}
+
 function pointsTable2(model) {
   return (model?.table2Rows || [])
     .filter((row) => Number.isFinite(row.stationValue) && Number.isFinite(row.elevationValue))
@@ -40,9 +46,8 @@ function paddedRange(values, ratio, minimumPad) {
 }
 
 export function buildPipelineCadOverlayModel(model, zOriginElevation) {
-  const origin = Number.isFinite(Number(zOriginElevation))
-    ? Number(zOriginElevation)
-    : derivePipelineCadDefaultZOrigin(model);
+  const configured = optionalNumber(zOriginElevation);
+  const origin = configured ?? derivePipelineCadDefaultZOrigin(model);
   const elevationPoints = pointsTable2(model);
   const projectedZPoints = pointsTable3(model, origin);
   const xRange = paddedRange([...elevationPoints, ...projectedZPoints].map((point) => point.x), 0.025, 0.5);
@@ -149,7 +154,7 @@ export function mountPipelineCadOverlay({ modal, overlayContent, controller, ini
   const input = overlayContent.querySelector('[data-p3d-cad-z-origin]');
   const startButton = overlayContent.querySelector('[data-p3d-cad-z-origin-start]');
   let active = false;
-  let origin = Number.isFinite(Number(initialOrigin)) ? Number(initialOrigin) : derivePipelineCadDefaultZOrigin(controller.model);
+  let origin = optionalNumber(initialOrigin) ?? derivePipelineCadDefaultZOrigin(controller.model);
   let activeX = null;
   let frame = null;
   input.value = String(origin);
@@ -203,8 +208,8 @@ export function mountPipelineCadOverlay({ modal, overlayContent, controller, ini
   };
   const onLeave = () => { activeX = null; updateInspector(modal, null, null, origin); schedule(); };
   const setOrigin = (value) => {
-    const next = Number(value);
-    if (!Number.isFinite(next)) return false;
+    const next = optionalNumber(value);
+    if (next == null) return false;
     origin = next; input.value = String(next); schedule(); onOriginChange?.(origin); return true;
   };
   const onChange = () => { if (!setOrigin(input.value)) input.setAttribute('aria-invalid', 'true'); else input.removeAttribute('aria-invalid'); };
