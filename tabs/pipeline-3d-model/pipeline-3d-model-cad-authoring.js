@@ -161,6 +161,7 @@ function mountStage(state) {
   menu.innerHTML = '<button type="button" data-p3d-cad-context-action="edit">Edit value / label</button><button type="button" data-p3d-cad-context-action="delete">Delete</button>';
   stage.appendChild(menu);
   let hit = null;
+  let contextClient = null;
   const onToolbar = (event) => {
     const button = event.target?.closest?.('[data-p3d-cad-snap]');
     if (!button) return;
@@ -177,13 +178,22 @@ function mountStage(state) {
     hit = graph.hitTest(screen);
     if (!hit) return;
     event.preventDefault();
+    contextClient = { x: event.clientX, y: event.clientY };
     state.select({ graph: state.name, entityId: hit.node.id, entityType: hit.type });
     menu.style.left = `${screen.x}px`; menu.style.top = `${screen.y}px`; menu.hidden = false;
   };
   const onMenu = (event) => {
     const action = event.target?.dataset?.p3dCadContextAction;
     if (action === 'delete') state.deleteSelection();
-    if (action === 'edit' && hit) canvas.dispatchEvent(new MouseEvent('dblclick', { bubbles: true, clientX: event.clientX, clientY: event.clientY }));
+    if (action === 'edit' && hit && contextClient) {
+      canvas.dispatchEvent(new MouseEvent('dblclick', {
+        bubbles: true,
+        clientX: contextClient.x,
+        clientY: contextClient.y,
+      }));
+    }
+    hit = null;
+    contextClient = null;
     menu.hidden = true;
   };
   toolbar?.addEventListener('click', onToolbar);
