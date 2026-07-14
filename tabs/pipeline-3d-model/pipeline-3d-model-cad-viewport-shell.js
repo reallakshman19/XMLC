@@ -215,17 +215,18 @@ export function mountPipelineCadViewportShell(options = {}) {
     rangePalette: shell.querySelector('[data-p3d-cad-range-palette]'), snapPalette: shell.querySelector('[data-p3d-cad-snap-palette]'),
     status: modal.querySelector('[data-p3d-cad-viewport-status]'),
   };
+  modal.ownerDocument.body.append(state.rangePalette, state.snapPalette);
   const onClick = (event) => onShellClick(state, event);
   const onTarget = () => { state.active = state.target.value; updateControls(state); };
   const onScale = () => { activeGraph(state)?.setPipelineCadEngineeringScale?.(state.hScale.value, state.vScale.value); };
   shell.addEventListener('click', onClick);
   state.target.addEventListener('change', onTarget);
-  state.hScale.addEventListener('change', onScale);
-  state.vScale.addEventListener('change', onScale);
+  state.hScale.addEventListener('blur', onScale);
+  state.vScale.addEventListener('blur', onScale);
   state.cleanup.push(() => shell.removeEventListener('click', onClick));
   state.cleanup.push(() => state.target.removeEventListener('change', onTarget));
-  state.cleanup.push(() => state.hScale.removeEventListener('change', onScale));
-  state.cleanup.push(() => state.vScale.removeEventListener('change', onScale));
+  state.cleanup.push(() => state.hScale.removeEventListener('blur', onScale));
+  state.cleanup.push(() => state.vScale.removeEventListener('blur', onScale));
   Object.keys(graphs).forEach((name) => {
     graphs[name].applyPipelineCadViewportState(loadPipelineCadViewportState(name, state.mode, state.storage), { render: false });
     bindGraph(state, name);
@@ -242,6 +243,8 @@ export function mountPipelineCadViewportShell(options = {}) {
     },
     destroy() {
       state.cleanup.splice(0).forEach((dispose) => dispose());
+      state.rangePalette.remove();
+      state.snapPalette.remove();
       shell.remove();
       state.status.remove();
       return true;
