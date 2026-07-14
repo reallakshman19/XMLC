@@ -4,6 +4,7 @@ import { Table3XCanvas } from './pipeline-3d-model-table3x-canvas.js';
 import { PipelineCadController } from './pipeline-3d-model-cad-controller.js';
 import { mountPipelineCadAuthoring } from './pipeline-3d-model-cad-authoring.js';
 import { mountPipelineCadEngineeringReview } from './pipeline-3d-model-cad-engineering-review.js';
+import { mountPipelineCadDiagnosticsLifecycle } from './pipeline-3d-model-cad-diagnostics-lifecycle.js';
 import { createPipelineCadViewportHost } from './pipeline-3d-model-cad-viewport-host.js';
 import { mountPipelineCadViewportShell } from './pipeline-3d-model-cad-viewport-shell.js';
 import { mountPipelineCadPreviewModes } from './pipeline-3d-model-cad-preview-modes.js';
@@ -49,6 +50,7 @@ function destroyParts(parts) {
   parts.previewModes?.destroy?.();
   parts.engineeringReview?.destroy?.();
   parts.shell?.destroy?.();
+  parts.diagnostics?.destroy?.();
   Object.values(parts.hosts || {}).forEach((host) => host.dispose?.());
   parts.authoring?.destroy?.();
   parts.canvasManager?.destroy?.();
@@ -102,7 +104,18 @@ export function mountPipelineCadWorkspace(dialog, options = {}) {
     holders: view.holders,
     resize,
   });
-  const parts = { view, graphs, controller, canvasManager, authoring, engineeringReview, previewView, hosts, shell, previewModes, bindings };
+  const diagnostics = mountPipelineCadDiagnosticsLifecycle({
+    dialog,
+    controller,
+    graphs,
+    storage: options.storage,
+    sessionStorage: options.sessionStorage,
+    target: options.target,
+  });
+  const parts = {
+    view, graphs, controller, canvasManager, authoring, engineeringReview,
+    previewView, hosts, shell, previewModes, bindings, diagnostics,
+  };
   const mountId = ++mountSequence;
   dialog.dataset.p3dCadWorkspaceMountId = String(mountId);
   dialog.dataset.p3dCadWorkspaceReady = '1';
@@ -114,6 +127,7 @@ export function mountPipelineCadWorkspace(dialog, options = {}) {
     hosts,
     shell,
     previewModes,
+    diagnostics,
     resize,
     reloadGraphs: () => controller.reloadGraphs(),
     destroy() {
