@@ -15,6 +15,7 @@ const MODES = new Set([
 ]);
 
 function finite(value, fallback = null) {
+  if (value == null || String(value).trim() === '') return fallback;
   const number = Number(value);
   return Number.isFinite(number) ? number : fallback;
 }
@@ -50,9 +51,9 @@ export function writePipelineCadPreviewMode(value, storage = globalThis.localSto
 }
 
 export function projectPipelineCadZToElevation(zOriginElevation, z) {
-  const origin = Number(zOriginElevation);
-  const zValue = Number(z);
-  return Number.isFinite(origin) && Number.isFinite(zValue) ? origin + zValue : null;
+  const origin = finite(zOriginElevation);
+  const zValue = finite(z);
+  return origin == null || zValue == null ? null : origin + zValue;
 }
 
 export function derivePipelineCadDefaultZOrigin(model) {
