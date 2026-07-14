@@ -40,6 +40,7 @@ const preview = read('pipeline-3d-model-cad-preview-modes.js');
 const authoring = read('pipeline-3d-model-cad-authoring.js');
 const config = read('pipeline-3d-model-config.js');
 const engineering = read('pipeline-3d-model-cad-engineering-review.js');
+const diagnostics = read('pipeline-3d-model-cad-diagnostics-lifecycle.js');
 assert.ok(workspace.split(/\r?\n/).length < 300);
 assert.ok(preview.split(/\r?\n/).length < 300);
 assert.doesNotMatch(workspace, /MutationObserver|observe\s*\(\s*doc\.body/);
@@ -47,9 +48,11 @@ assert.doesNotMatch(preview, /MutationObserver|\.prototype\.attachGraphs|Pipelin
 assert.doesNotMatch(authoring, /PipelineCadController\.prototype|observe\s*\(\s*doc\.body/);
 assert.ok(engineering.split(/\r?\n/).length < 300);
 assert.doesNotMatch(engineering, /MutationObserver|PipelineCadController\.prototype|\.prototype\.(?:render|setModel)/);
+assert.doesNotMatch(diagnostics, /MutationObserver|PipelineCadController\.prototype|cad-soak-evidence\.js/);
 assert.doesNotMatch(config, /canvas-audit-hardening|preview-modes-hardening|cad-soak-evidence/);
 assert.match(workspace, /installPipelineCadWorkspaceComposition/);
 assert.match(workspace, /mountPipelineCadWorkspace/);
+assert.match(workspace, /mountPipelineCadDiagnosticsLifecycle/);
 
 const approved = [
   'pipeline-3d-model-cad-viewport-host.js',
@@ -63,6 +66,7 @@ const approved = [
   'pipeline-3d-model-cad-preview-mode-view.js',
   'pipeline-3d-model-cad-workspace-view.js',
   'pipeline-3d-model-cad-workspace-bindings.js',
+  'pipeline-3d-model-cad-diagnostics-lifecycle.js',
 ];
 for (const name of approved) {
   const source = read(name);
