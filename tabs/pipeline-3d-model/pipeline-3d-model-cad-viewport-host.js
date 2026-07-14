@@ -11,8 +11,8 @@ export function pipelineCadViewportSurfaceId(graph) {
   return graph?.canvas?.dataset?.p3dCadCanvas === 'table3x' ? 'table3x' : 'table2x';
 }
 
-export function formatPipelineCadViewportPointer(graph, world) {
-  if (pipelineCadViewportSurfaceId(graph) === 'table3x') {
+export function formatPipelineCadViewportPointer(graph, world, surfaceId = pipelineCadViewportSurfaceId(graph)) {
+  if (surfaceId === 'table3x') {
     const map = graph.model?.coordinateMap;
     const absoluteH = map ? interpolateAbsoluteHFromCumulative(world.x, map) : NaN;
     const h = Number.isFinite(absoluteH) ? absoluteH.toFixed(3) : '—';
@@ -56,7 +56,7 @@ export function createPipelineCadViewportHost(graph, options = {}) {
     readViewTransform: () => graph.getPipelineCadViewportState?.() || graph.getViewport(),
     applyViewTransform: (state) => graph.applyPipelineCadViewportState?.(state),
     invalidate: () => graph.render?.(),
-    formatPointer: (point) => formatPipelineCadViewportPointer(graph, point),
+    formatPointer: (point) => formatPipelineCadViewportPointer(graph, point, surfaceId),
     statusSegments: () => [surfaceId, graph.tool || 'review'],
     subscribe: (listener) => {
       if (disposed || typeof listener !== 'function') return () => undefined;
