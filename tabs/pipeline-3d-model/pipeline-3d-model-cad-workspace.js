@@ -71,27 +71,29 @@ export function mountPipelineCadWorkspace(dialog, options = {}) {
   controller.attachGraphs(graphs);
   canvasManager.syncGeometry();
   const authoring = mountPipelineCadAuthoring({ stages: view.stages, graphs, controller, storage: options.storage });
-  const previewView = preparePipelineCadPreviewView(dialog);
-  const engineeringReview = mountPipelineCadEngineeringReview({ dialog, graphs, controller });
+  const modal = dialog.querySelector('[data-p3d-split="x-modal"]');
+  const engineeringReview = modal ? mountPipelineCadEngineeringReview({ dialog, graphs, controller }) : null;
   const hosts = createHosts(graphs);
-  const shell = mountPipelineCadViewportShell({
+  const resize = () => view.resize(graphs);
+  const canMountPreview = Boolean(modal?.querySelector('.p3d-x-tabs') && modal.querySelector(':scope > .p3d-x-content'));
+  const previewView = canMountPreview ? preparePipelineCadPreviewView(dialog) : null;
+  const shell = previewView ? mountPipelineCadViewportShell({
     modal: previewView.modal,
     graphs,
     hosts,
     storage: options.storage,
     mode: 'table2x',
-  });
-  const resize = () => view.resize(graphs);
-  const previewModes = mountPipelineCadPreviewModes({
+  }) : null;
+  const previewModes = previewView ? mountPipelineCadPreviewModes({
     dialog,
     controller,
     resize,
     storage: options.storage,
     view: previewView,
-  });
-  const onMode = (event) => shell.setMode(event.detail?.mode || 'table2x');
-  previewView.modal.addEventListener('pipelineCadPreviewModeChanged', onMode);
-  shell.setMode(previewModes.mode);
+  }) : null;
+  const onMode = (event) => shell?.setMode(event.detail?.mode || 'table2x');
+  previewView?.modal.addEventListener('pipelineCadPreviewModeChanged', onMode);
+  if (shell && previewModes) shell.setMode(previewModes.mode);
   const bindings = bindPipelineCadWorkspace({
     dialog,
     controller,
@@ -117,7 +119,7 @@ export function mountPipelineCadWorkspace(dialog, options = {}) {
     destroy() {
       if (destroyed) return false;
       destroyed = true;
-      previewView.modal.removeEventListener('pipelineCadPreviewModeChanged', onMode);
+      previewView?.modal.removeEventListener('pipelineCadPreviewModeChanged', onMode);
       destroyParts(parts);
       delete dialog.dataset.p3dCadWorkspaceReady;
       WORKSPACES.delete(dialog);
