@@ -220,10 +220,14 @@ export function mountPipelineCadViewportShell(options = {}) {
   const onTarget = () => { state.active = state.target.value; updateControls(state); };
   const onScale = () => { activeGraph(state)?.setPipelineCadEngineeringScale?.(state.hScale.value, state.vScale.value); };
   shell.addEventListener('click', onClick);
+  state.rangePalette.addEventListener('click', onClick);
+  state.snapPalette.addEventListener('click', onClick);
   state.target.addEventListener('change', onTarget);
   state.hScale.addEventListener('blur', onScale);
   state.vScale.addEventListener('blur', onScale);
   state.cleanup.push(() => shell.removeEventListener('click', onClick));
+  state.cleanup.push(() => state.rangePalette.removeEventListener('click', onClick));
+  state.cleanup.push(() => state.snapPalette.removeEventListener('click', onClick));
   state.cleanup.push(() => state.target.removeEventListener('change', onTarget));
   state.cleanup.push(() => state.hScale.removeEventListener('blur', onScale));
   state.cleanup.push(() => state.vScale.removeEventListener('blur', onScale));
