@@ -17,6 +17,8 @@ import {
 } from '../tabs/pipeline-3d-model/pipeline-3d-model-cad-viewport-state.js';
 import { buildPipelineCadEngineeringGrid } from '../tabs/pipeline-3d-model/pipeline-3d-model-cad-engineering-grid.js';
 import { pipelineCadViewportShellModel } from '../tabs/pipeline-3d-model/pipeline-3d-model-cad-viewport-shell-view.js';
+import { buildPipelineCadOverlayModel } from '../tabs/pipeline-3d-model/pipeline-3d-model-cad-preview-mode-overlay.js';
+import { normalizePipelineCadPreviewMode } from '../tabs/pipeline-3d-model/pipeline-3d-model-cad-preview-mode-state.js';
 import {
   DEFAULT_PIPELINE_CAD_SNAP_SETTINGS,
   normalizePipelineCadSnapSettings,
@@ -65,6 +67,12 @@ const state = normalizePipelineCadViewportState({
 savePipelineCadViewportState(state, storage);
 assert.equal(loadPipelineCadViewportState('table2x', 'side-by-side', storage).horizontalScale, 1000);
 assert.equal(storage.values.size, 1);
+
+assert.equal(normalizePipelineCadPreviewMode({ zOriginElevation: null }).zOriginElevation, null);
+assert.equal(normalizePipelineCadPreviewMode({ zOriginElevation: '' }).zOriginElevation, null);
+const overlay = buildPipelineCadOverlayModel(model, null);
+assert.equal(overlay.zOriginElevation, model.table2Rows[0].elevationValue);
+assert.equal(overlay.projectedZPoints[0].y, overlay.zOriginElevation + overlay.projectedZPoints[0].z);
 
 table2x.setPipelineCadEngineeringScale(1000, 100);
 assert.equal(table2x.getViewport().zoomY / table2x.getViewport().zoomX, 10);
