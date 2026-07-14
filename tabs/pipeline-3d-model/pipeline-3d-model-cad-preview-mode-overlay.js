@@ -1,4 +1,4 @@
-import { formatStation, interpolateCumulativeFromAbsoluteH } from './pipeline-3d-model-cad-math.js';
+import { interpolateCumulativeFromAbsoluteH } from './pipeline-3d-model-cad-math.js';
 import { buildPipelineCadInspection, interpolateEngineeringProfile } from './pipeline-3d-model-cad-engineering-review.js';
 import {
   PIPELINE_CAD_OVERLAY_FORMULA,
