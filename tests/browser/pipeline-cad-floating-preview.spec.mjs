@@ -116,7 +116,7 @@ test.describe('Pipeline CAD floating Table 2X / Table 3X preview', () => {
     const box = await canvas.boundingBox();
     await page.mouse.move(box.x + box.width * 0.55, box.y + box.height * 0.55);
     await expect(page.locator('[data-p3d-cad-stage="table2x"] [data-p3d-cad-crosshair]')).toHaveAttribute('data-active', 'true');
-    await expect(page.locator('.p3d-cad-crosshair-hud')).toContainText('Elev');
+    await expect(page.locator('[data-p3d-cad-stage="table2x"] .p3d-cad-crosshair-hud')).toContainText('Elev');
     await page.evaluate(() => window.__pipelineCadPreviewModesWorkspace.graphs.table2x.panHorizontalBy(80));
     const after = await cadState(page);
     expect(after.table2.xStep).toBeTruthy();
