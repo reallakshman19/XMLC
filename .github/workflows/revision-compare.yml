@@ -18,7 +18,7 @@ env:
 jobs:
   certify:
     if: github.event_name != 'pull_request' || github.event.pull_request.number != 512
-    runs-on: ubuntu-22.04
+    runs-on: macos-14
     timeout-minutes: 170
     steps:
       - name: Check out exact source head
